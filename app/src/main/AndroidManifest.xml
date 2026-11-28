@@ -17,6 +17,13 @@
 
     <queries>
         <package android:name="org.omnirom.omnijaws" />
+        <intent>
+            <action android:name="org.omnirom.WeatherIconPack" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="com.dvtonder.chronus.ICON_PACK" />
+        </intent>
     </queries>
 
     <application
