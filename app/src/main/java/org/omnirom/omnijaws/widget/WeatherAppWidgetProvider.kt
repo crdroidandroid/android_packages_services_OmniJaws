@@ -304,7 +304,7 @@ class WeatherAppWidgetProvider : AppWidgetProvider() {
                 WidgetConfig.BG_TRANS_SOLID -> 1f
                 else -> 0.8f // BG_TRANS_SEMI
             }
-            widget.setFloat(R.id.background, "setAlpha", alpha)
+            widget.setFloat(android.R.id.background, "setAlpha", alpha)
 
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
             val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
