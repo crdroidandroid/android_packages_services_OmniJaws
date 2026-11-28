@@ -4,7 +4,11 @@
  */
 package org.omnirom.omnijaws.ui.components
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -34,11 +38,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +58,7 @@ import org.omnirom.omnijaws.ui.IconPackItem
 private val PREVIEW_ICON_SIZE = 36.dp
 private val CARD_RADIUS = 20.dp
 private val CARD_RADIUS_SELECTED = 32.dp
+private const val MORE_PACKS_QUERY = "chronus icon pack"
 
 @Composable
 fun IconPackPickerDialog(
@@ -65,6 +72,7 @@ fun IconPackPickerDialog(
         packs.indexOfFirst { it.value == selected }.coerceAtLeast(0)
     }
     val gridState = rememberLazyGridState(initialFirstVisibleItemIndex = initialIndex)
+    val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -92,7 +100,20 @@ fun IconPackPickerDialog(
                 }
             }
         },
-        confirmButton = {},
+        confirmButton = {
+            TextButton(onClick = {
+                openStoreSearch(context)
+                onDismiss()
+            }) {
+                OmniJawsIcon(
+                    id = R.drawable.ic_add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.omnijaws_weather_icon_pack_more))
+            }
+        },
         dismissButton = {
             OutlinedButton(onClick = onDismiss) {
                 Text(stringResource(android.R.string.cancel))
@@ -100,6 +121,23 @@ fun IconPackPickerDialog(
         },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     )
+}
+
+private fun openStoreSearch(context: Context) {
+    val query = Uri.encode(MORE_PACKS_QUERY)
+    val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=$query&c=apps"))
+    val web = Intent(
+        Intent.ACTION_VIEW,
+        Uri.parse("https://play.google.com/store/search?q=$query&c=apps")
+    )
+    try {
+        context.startActivity(market)
+    } catch (e: ActivityNotFoundException) {
+        try {
+            context.startActivity(web)
+        } catch (ignored: ActivityNotFoundException) {
+        }
+    }
 }
 
 @Composable
