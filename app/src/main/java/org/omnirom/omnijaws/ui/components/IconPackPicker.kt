@@ -29,10 +29,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -49,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import org.omnirom.omnijaws.R
 import org.omnirom.omnijaws.ui.IconPackItem
 
 private val PREVIEW_ICON_SIZE = 36.dp
@@ -157,8 +155,8 @@ private fun IconPackCard(pack: IconPackItem, selected: Boolean, onClick: () -> U
                 )
             }
             if (selected) {
-                Icon(
-                    imageVector = Icons.Filled.CheckCircle,
+                OmniJawsIcon(
+                    id = R.drawable.ic_check_circle,
                     contentDescription = null,
                     tint = colors.primary,
                     modifier = Modifier

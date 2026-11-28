@@ -34,12 +34,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SearchBar
@@ -64,6 +61,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import org.omnirom.omnijaws.NetworkUtils
 import org.omnirom.omnijaws.R
+import org.omnirom.omnijaws.ui.components.OmniJawsIcon
 import org.omnirom.omnijaws.ui.components.OmniJawsTheme
 import org.omnirom.omnijaws.ui.components.SettingsScaffold
 import java.util.Locale
@@ -159,7 +157,7 @@ private fun LocationPickerScreen(
                         onExpandedChange = {},
                         placeholder = { Text(stringResource(R.string.omnijaws_location_city_name)) },
                         leadingIcon = {
-                            Icon(Icons.Outlined.Search, contentDescription = null)
+                            OmniJawsIcon(R.drawable.ic_search, contentDescription = null)
                         }
                     )
                 },

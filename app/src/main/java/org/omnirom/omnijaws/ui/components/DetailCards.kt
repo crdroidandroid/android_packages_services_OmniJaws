@@ -15,6 +15,7 @@
  */
 package org.omnirom.omnijaws.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,18 +30,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Air
-import androidx.compose.material.icons.outlined.Compress
-import androidx.compose.material.icons.outlined.DeviceThermostat
-import androidx.compose.material.icons.outlined.Masks
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.WaterDrop
-import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,7 +44,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -148,7 +138,7 @@ private fun String?.hasReading(): Boolean =
 
 @Composable
 private fun DetailCard(
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     title: String,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
@@ -167,8 +157,8 @@ private fun DetailCard(
                 .padding(16.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = icon,
+                OmniJawsIcon(
+                    id = icon,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -201,7 +191,7 @@ private fun FeelsLikeCard(
     fun frac(t: Float) = ((t - minT) / (maxT - minT)).coerceIn(0f, 1f)
 
     DetailCard(
-        icon = Icons.Outlined.DeviceThermostat,
+        icon = R.drawable.ic_device_thermostat,
         title = stringResource(R.string.omnijaws_detail_feels_like),
         modifier = modifier
     ) {
@@ -282,7 +272,7 @@ private fun UvIndexCard(uvi: Float, modifier: Modifier) {
     }
 
     DetailCard(
-        icon = Icons.Outlined.WbSunny,
+        icon = R.drawable.ic_wb_sunny,
         title = stringResource(R.string.omnijaws_detail_uv_index),
         modifier = modifier
     ) {
@@ -351,7 +341,7 @@ private fun AirQualityCard(
     }.joinToString(" \u00b7 ")
 
     DetailCard(
-        icon = Icons.Outlined.Masks,
+        icon = R.drawable.ic_masks,
         title = stringResource(R.string.omnijaws_detail_air_quality),
         modifier = modifier
     ) {
@@ -481,7 +471,7 @@ private fun HumidityCard(humidity: String?, modifier: Modifier) {
     )
 
     DetailCard(
-        icon = Icons.Outlined.WaterDrop,
+        icon = R.drawable.ic_water_drop,
         title = stringResource(R.string.omnijaws_detail_humidity),
         modifier = modifier
     ) {
@@ -512,7 +502,7 @@ private fun WindCard(
     modifier: Modifier
 ) {
     DetailCard(
-        icon = Icons.Outlined.Air,
+        icon = R.drawable.ic_air,
         title = stringResource(R.string.omnijaws_detail_wind),
         modifier = modifier
     ) {
@@ -609,7 +599,7 @@ private fun PressureCard(pressure: Float, modifier: Modifier) {
     )
 
     DetailCard(
-        icon = Icons.Outlined.Compress,
+        icon = R.drawable.ic_compress,
         title = stringResource(R.string.omnijaws_detail_pressure),
         modifier = modifier
     ) {
@@ -658,7 +648,7 @@ private fun VisibilityCard(visibility: Float, isMetric: Boolean, modifier: Modif
     )
 
     DetailCard(
-        icon = Icons.Outlined.Visibility,
+        icon = R.drawable.ic_visibility,
         title = stringResource(R.string.omnijaws_detail_visibility),
         modifier = modifier
     ) {
@@ -701,7 +691,7 @@ private fun SunriseSunsetCard(sunrise: Long, sunset: Long, modifier: Modifier) {
     }
 
     DetailCard(
-        icon = Icons.Outlined.WbTwilight,
+        icon = R.drawable.ic_wb_twilight,
         title = stringResource(R.string.omnijaws_detail_sunrise_sunset),
         modifier = modifier
     ) {
@@ -843,7 +833,7 @@ private fun DewPointCard(dewPoint: Float, tempUnits: String, modifier: Modifier)
     )
 
     DetailCard(
-        icon = Icons.Outlined.WaterDrop,
+        icon = R.drawable.ic_water_drop,
         title = stringResource(R.string.omnijaws_detail_dew_point),
         modifier = modifier
     ) {
