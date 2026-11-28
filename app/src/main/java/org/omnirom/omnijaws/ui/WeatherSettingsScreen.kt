@@ -240,9 +240,9 @@ fun WeatherSettingsScreen(
                                         IconProvider.ICON_THEME_SYSTEM.toString() to
                                             stringResource(R.string.omnijaws_theme_system),
                                         IconProvider.ICON_THEME_LIGHT.toString() to
-                                            stringResource(R.string.omnijaws_theme_light),
+                                            stringResource(R.string.omnijaws_icons_dark),
                                         IconProvider.ICON_THEME_DARK.toString() to
-                                            stringResource(R.string.omnijaws_theme_dark)
+                                            stringResource(R.string.omnijaws_icons_light)
                                     ),
                                     value = state.iconTheme,
                                     icon = R.drawable.ic_contrast,
@@ -330,8 +330,8 @@ private fun intervalLabel(value: String): String = when (value) {
 @Composable
 private fun iconThemeLabel(value: String): String = when (value) {
     IconProvider.ICON_THEME_SYSTEM.toString() -> stringResource(R.string.omnijaws_theme_system)
-    IconProvider.ICON_THEME_LIGHT.toString() -> stringResource(R.string.omnijaws_theme_light)
-    IconProvider.ICON_THEME_DARK.toString() -> stringResource(R.string.omnijaws_theme_dark)
+    IconProvider.ICON_THEME_LIGHT.toString() -> stringResource(R.string.omnijaws_icons_dark)
+    IconProvider.ICON_THEME_DARK.toString() -> stringResource(R.string.omnijaws_icons_light)
     else -> value
 }
 

@@ -31,8 +31,8 @@
     </string-array>
 
     <string-array name="app_icon_theme_entries" translatable="false">
-        <item>@string/omnijaws_theme_light</item>
-        <item>@string/omnijaws_theme_dark</item>
+        <item>@string/omnijaws_icons_dark</item>
+        <item>@string/omnijaws_icons_light</item>
         <item>@string/omnijaws_theme_system</item>
     </string-array>
 
@@ -44,8 +44,8 @@
 
     <string-array name="widget_icon_theme_entries" translatable="false">
         <item>@string/omnijaws_theme_follow_app</item>
-        <item>@string/omnijaws_theme_light</item>
-        <item>@string/omnijaws_theme_dark</item>
+        <item>@string/omnijaws_icons_dark</item>
+        <item>@string/omnijaws_icons_light</item>
         <item>@string/omnijaws_theme_follow_widget</item>
     </string-array>
 
