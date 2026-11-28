@@ -13,9 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+
 package org.omnirom.omnijaws.ui
 
 import android.graphics.drawable.Drawable
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -42,22 +45,16 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowDownward
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Menu
-import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -81,7 +78,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -93,12 +89,12 @@ import org.omnirom.omnijaws.R
 import org.omnirom.omnijaws.ui.components.DailyForecastCard
 import org.omnirom.omnijaws.ui.components.DetailCardsGrid
 import org.omnirom.omnijaws.ui.components.HourlyForecastCard
+import org.omnirom.omnijaws.ui.components.OmniJawsIcon
 import org.omnirom.omnijaws.ui.components.rememberDrawablePainter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun WeatherDashboardScreen(
     uiState: WeatherUiState,
@@ -271,7 +267,7 @@ private fun ErrorState(
             when (locationFix) {
                 LocationIssue.SERVICES_DISABLED -> {
                     PrimaryActionButton(
-                        icon = Icons.Outlined.LocationOn,
+                        icon = R.drawable.ic_location_on,
                         labelRes = R.string.omnijaws_action_open_location_settings,
                         onClick = onOpenLocationSettings
                     )
@@ -279,7 +275,7 @@ private fun ErrorState(
                 }
                 LocationIssue.PERMISSION_MISSING -> {
                     PrimaryActionButton(
-                        icon = Icons.Outlined.MyLocation,
+                        icon = R.drawable.ic_my_location,
                         labelRes = R.string.omnijaws_action_grant_location_permission,
                         onClick = onRequestLocationPermission
                     )
@@ -287,7 +283,7 @@ private fun ErrorState(
                 }
                 LocationIssue.CUSTOM_LOCATION_MISSING -> {
                     PrimaryActionButton(
-                        icon = Icons.Outlined.LocationOn,
+                        icon = R.drawable.ic_location_on,
                         labelRes = R.string.omnijaws_action_choose_location,
                         onClick = onPickLocation
                     )
@@ -297,18 +293,18 @@ private fun ErrorState(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilledTonalButton(onClick = onRefresh) {
-                    Icon(
-                        Icons.Outlined.Refresh,
+                FilledTonalButton(onClick = onRefresh, shapes = ButtonDefaults.shapes()) {
+                    OmniJawsIcon(
+                        R.drawable.ic_refresh,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.omnijaws_update_title))
                 }
-                FilledTonalButton(onClick = onSettingsClick) {
-                    Icon(
-                        Icons.Outlined.Settings,
+                FilledTonalButton(onClick = onSettingsClick, shapes = ButtonDefaults.shapes()) {
+                    OmniJawsIcon(
+                        R.drawable.ic_settings,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -319,7 +315,7 @@ private fun ErrorState(
 
             if (isLocationError && locationFix != LocationIssue.CUSTOM_LOCATION_MISSING) {
                 Spacer(modifier = Modifier.height(8.dp))
-                TextButton(onClick = onPickLocation) {
+                TextButton(onClick = onPickLocation, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.omnijaws_action_pick_location))
                 }
             }
@@ -329,12 +325,12 @@ private fun ErrorState(
 
 @Composable
 private fun PrimaryActionButton(
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     @StringRes labelRes: Int,
     onClick: () -> Unit
 ) {
-    Button(onClick = onClick) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+    Button(onClick = onClick, shapes = ButtonDefaults.shapes()) {
+        OmniJawsIcon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text(stringResource(labelRes))
     }
@@ -377,14 +373,14 @@ private fun DrawerContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         NavigationDrawerItem(
-            icon = { Icon(Icons.Outlined.MyLocation, contentDescription = null) },
+            icon = { OmniJawsIcon(R.drawable.ic_my_location, contentDescription = null) },
             label = { Text(stringResource(R.string.omnijaws_weather_custom_location_title)) },
             selected = false,
             onClick = onLocationClick,
             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
         )
         NavigationDrawerItem(
-            icon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
+            icon = { OmniJawsIcon(R.drawable.ic_settings, contentDescription = null) },
             label = { Text(stringResource(R.string.omnijaws_settings_title)) },
             selected = false,
             onClick = onSettingsClick,
@@ -497,9 +493,16 @@ private fun TopBar(
             .padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onMenuClick) {
-            Icon(
-                imageVector = Icons.Outlined.Menu,
+        FilledTonalIconButton(
+            onClick = onMenuClick,
+            shapes = IconButtonDefaults.shapes(),
+            modifier = Modifier.padding(start = 4.dp),
+            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+            )
+        ) {
+            OmniJawsIcon(
+                id = R.drawable.ic_menu,
                 contentDescription = stringResource(R.string.omnijaws_menu_title)
             )
         }
@@ -509,8 +512,8 @@ private fun TopBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (city.isNotEmpty()) {
-                Icon(
-                    imageVector = Icons.Outlined.LocationOn,
+                OmniJawsIcon(
+                    id = R.drawable.ic_location_on,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -536,15 +539,15 @@ private fun TopBar(
                 }
             }
         }
-        IconButton(onClick = onRefreshClick) {
-            Icon(
-                imageVector = Icons.Outlined.Refresh,
+        IconButton(onClick = onRefreshClick, shapes = IconButtonDefaults.shapes()) {
+            OmniJawsIcon(
+                id = R.drawable.ic_refresh,
                 contentDescription = stringResource(R.string.omnijaws_update_title)
             )
         }
-        IconButton(onClick = onSettingsClick) {
-            Icon(
-                imageVector = Icons.Outlined.Settings,
+        IconButton(onClick = onSettingsClick, shapes = IconButtonDefaults.shapes()) {
+            OmniJawsIcon(
+                id = R.drawable.ic_settings,
                 contentDescription = stringResource(R.string.omnijaws_settings_title)
             )
         }
@@ -553,7 +556,6 @@ private fun TopBar(
 
 private const val HERO_ROTATION_MS = 40_000
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun WeatherSummaryRow(
     weather: OmniJawsClient.WeatherInfo,
@@ -610,8 +612,8 @@ private fun WeatherSummaryRow(
                 Spacer(modifier = Modifier.height(2.dp))
                 if (today != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Outlined.ArrowDownward,
+                        OmniJawsIcon(
+                            id = R.drawable.ic_arrow_downward,
                             contentDescription = stringResource(R.string.omnijaws_temperature_low),
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.primary
@@ -622,8 +624,8 @@ private fun WeatherSummaryRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = Icons.Outlined.ArrowUpward,
+                        OmniJawsIcon(
+                            id = R.drawable.ic_arrow_upward,
                             contentDescription = stringResource(R.string.omnijaws_temperature_high),
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.error
