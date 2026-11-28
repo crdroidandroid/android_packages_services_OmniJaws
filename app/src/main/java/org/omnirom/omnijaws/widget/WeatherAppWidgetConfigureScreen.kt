@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 
 import org.omnirom.omnijaws.R
 import org.omnirom.omnijaws.ui.components.ClickablePreference
+import org.omnirom.omnijaws.ui.components.IconPackPreference
 import org.omnirom.omnijaws.ui.components.ListPreference
 import org.omnirom.omnijaws.ui.components.PreferenceGroup
 import org.omnirom.omnijaws.ui.components.SettingsScaffold
@@ -34,6 +35,7 @@ fun WeatherAppWidgetConfigureScreen(
     state: WidgetConfigureUiState,
     onColorThemeChanged: (String) -> Unit,
     onBgTransparencyChanged: (String) -> Unit,
+    onIconPackChanged: (String) -> Unit,
     onIconThemeChanged: (String) -> Unit,
     onShowSubLocalityChanged: (Boolean) -> Unit,
     onOpenWeatherSettings: () -> Unit,
@@ -83,6 +85,15 @@ fun WeatherAppWidgetConfigureScreen(
                         icon = R.drawable.ic_opacity,
                         onValueChange = onBgTransparencyChanged
                     )
+                }
+                if (state.iconPacks.isNotEmpty()) {
+                    item {
+                        IconPackPreference(
+                            packs = state.iconPacks,
+                            selected = state.iconPack,
+                            onSelect = onIconPackChanged
+                        )
+                    }
                 }
                 if (state.showIconTheme) {
                     item {

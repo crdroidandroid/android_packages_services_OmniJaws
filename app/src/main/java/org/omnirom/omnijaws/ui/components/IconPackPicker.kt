@@ -41,7 +41,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +61,38 @@ private val PREVIEW_ICON_SIZE = 36.dp
 private val CARD_RADIUS = 20.dp
 private val CARD_RADIUS_SELECTED = 32.dp
 private const val MORE_PACKS_QUERY = "chronus icon pack"
+
+@Composable
+fun IconPackPreference(
+    packs: List<IconPackItem>,
+    selected: String,
+    onSelect: (String) -> Unit
+) {
+    var showPicker by remember { mutableStateOf(false) }
+    val title = stringResource(R.string.omnijaws_weather_icon_pack_title)
+    val current = packs.firstOrNull { it.value == selected }
+
+    ClickablePreference(
+        title = title,
+        summary = current?.label,
+        icon = R.drawable.ic_palette,
+        iconDrawable = current?.previews?.firstOrNull(),
+        onClick = { showPicker = true }
+    )
+
+    if (showPicker) {
+        IconPackPickerDialog(
+            title = title,
+            packs = packs,
+            selected = selected,
+            onSelect = {
+                onSelect(it)
+                showPicker = false
+            },
+            onDismiss = { showPicker = false }
+        )
+    }
+}
 
 @Composable
 fun IconPackPickerDialog(

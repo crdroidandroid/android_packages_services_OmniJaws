@@ -17,6 +17,7 @@ package org.omnirom.omnijaws.ui
 
 import android.Manifest
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
@@ -48,6 +49,35 @@ data class IconPackItem(
 )
 
 val ICON_PACK_PREVIEW_CODES = listOf(32, 30, 4, 16)
+
+fun loadIconPacks(ctx: Context): List<IconPackItem> {
+    val pm = ctx.packageManager
+    val result = mutableListOf<IconPackItem>()
+    val defaultList = mutableListOf<IconPackItem>()
+
+    val intent = Intent().setAction("org.omnirom.WeatherIconPack")
+    for (r in pm.queryIntentActivities(intent, 0)) {
+        val label = r.activityInfo.loadLabel(pm)?.toString() ?: r.activityInfo.packageName
+        val value = r.activityInfo.name
+        if (value == Config.DEFAULT_ICON_PACK) {
+            defaultList.add(IconPackItem(label, value))
+        } else {
+            result.add(IconPackItem(label, value))
+        }
+    }
+
+    val chronusIntent = Intent(Intent.ACTION_MAIN).addCategory("com.dvtonder.chronus.ICON_PACK")
+    for (r in pm.queryIntentActivities(chronusIntent, 0)) {
+        val label = r.activityInfo.loadLabel(pm)?.toString() ?: r.activityInfo.packageName
+        result.add(IconPackItem(label, r.activityInfo.packageName + ".weather"))
+    }
+
+    return (defaultList + result).map { item ->
+        item.copy(previews = ICON_PACK_PREVIEW_CODES.map {
+            IconPack.loadDrawable(ctx, item.value, it)
+        })
+    }
+}
 
 data class SettingsUiState(
     val enabled: Boolean = false,
@@ -101,7 +131,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                     ongoingNotification = Config.isOngoingNotificationOn(ctx),
                     lastUpdateTime = queryLastUpdate(),
                     isUpdating = _uiState.value.isUpdating,
-                    iconPacks = loadIconPacks(),
+                    iconPacks = loadIconPacks(ctx),
                     hasLocationPermission = hasLocationPermission(),
                     hasBackgroundLocationPermission = hasBackgroundLocationPermission()
                 )
@@ -190,7 +220,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         _uiState.value = _uiState.value.copy(iconTheme = value)
         WeatherAppWidgetProvider.updateAllWidgets(ctx)
         viewModelScope.launch {
-            val packs = withContext(Dispatchers.IO) { loadIconPacks() }
+            val packs = withContext(Dispatchers.IO) { loadIconPacks(ctx) }
             _uiState.value = _uiState.value.copy(iconPacks = packs)
         }
     }
@@ -269,35 +299,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private fun queryLastUpdate(): String {
         OmniJawsClient.get().queryWeather(ctx)
         return OmniJawsClient.get().weatherInfo?.getLastUpdateTime() ?: ""
-    }
-
-    private fun loadIconPacks(): List<IconPackItem> {
-        val pm = ctx.packageManager
-        val result = mutableListOf<IconPackItem>()
-        val defaultList = mutableListOf<IconPackItem>()
-
-        val intent = Intent().setAction("org.omnirom.WeatherIconPack")
-        for (r in pm.queryIntentActivities(intent, 0)) {
-            val label = r.activityInfo.loadLabel(pm)?.toString() ?: r.activityInfo.packageName
-            val value = r.activityInfo.name
-            if (value == DEFAULT_ICON_PACK) {
-                defaultList.add(IconPackItem(label, value))
-            } else {
-                result.add(IconPackItem(label, value))
-            }
-        }
-
-        val chronusIntent = Intent(Intent.ACTION_MAIN).addCategory("com.dvtonder.chronus.ICON_PACK")
-        for (r in pm.queryIntentActivities(chronusIntent, 0)) {
-            val label = r.activityInfo.loadLabel(pm)?.toString() ?: r.activityInfo.packageName
-            result.add(IconPackItem(label, r.activityInfo.packageName + ".weather"))
-        }
-
-        return (defaultList + result).map { item ->
-            item.copy(previews = ICON_PACK_PREVIEW_CODES.map {
-                IconPack.loadDrawable(ctx, item.value, it)
-            })
-        }
     }
 
     companion object {

@@ -46,7 +46,7 @@ import androidx.core.text.HtmlCompat
 import org.omnirom.omnijaws.R
 import org.omnirom.omnijaws.icon.IconProvider
 import org.omnirom.omnijaws.ui.components.ClickablePreference
-import org.omnirom.omnijaws.ui.components.IconPackPickerDialog
+import org.omnirom.omnijaws.ui.components.IconPackPreference
 import org.omnirom.omnijaws.ui.components.ListPreference
 import org.omnirom.omnijaws.ui.components.MasterSwitchPreference
 import org.omnirom.omnijaws.ui.components.OmniJawsIcon
@@ -333,38 +333,6 @@ private fun iconThemeLabel(value: String): String = when (value) {
     IconProvider.ICON_THEME_LIGHT.toString() -> stringResource(R.string.omnijaws_theme_light)
     IconProvider.ICON_THEME_DARK.toString() -> stringResource(R.string.omnijaws_theme_dark)
     else -> value
-}
-
-@Composable
-private fun IconPackPreference(
-    packs: List<IconPackItem>,
-    selected: String,
-    onSelect: (String) -> Unit
-) {
-    var showPicker by remember { mutableStateOf(false) }
-    val title = stringResource(R.string.omnijaws_weather_icon_pack_title)
-    val current = packs.firstOrNull { it.value == selected }
-
-    ClickablePreference(
-        title = title,
-        summary = current?.label,
-        icon = R.drawable.ic_palette,
-        iconDrawable = current?.previews?.firstOrNull(),
-        onClick = { showPicker = true }
-    )
-
-    if (showPicker) {
-        IconPackPickerDialog(
-            title = title,
-            packs = packs,
-            selected = selected,
-            onSelect = {
-                onSelect(it)
-                showPicker = false
-            },
-            onDismiss = { showPicker = false }
-        )
-    }
 }
 
 @Composable

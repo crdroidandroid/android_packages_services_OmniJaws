@@ -58,6 +58,7 @@ class WeatherAppWidgetConfigureActivity : ComponentActivity() {
                         onColorThemeChanged = viewModel::setColorTheme,
                         onShowSubLocalityChanged = viewModel::setShowSubLocality,
                         onBgTransparencyChanged = viewModel::setBgTransparency,
+                        onIconPackChanged = viewModel::setIconPack,
                         onIconThemeChanged = viewModel::setIconTheme,
                         onOpenWeatherSettings = {
                             startActivity(
@@ -70,6 +71,11 @@ class WeatherAppWidgetConfigureActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.load()
     }
 
     private fun confirmAndFinish() {
