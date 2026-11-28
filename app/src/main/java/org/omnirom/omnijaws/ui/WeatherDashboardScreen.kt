@@ -46,14 +46,14 @@ import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -62,6 +62,9 @@ import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -87,6 +90,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun WeatherDashboardScreen(
     uiState: WeatherUiState,
@@ -139,14 +143,29 @@ fun WeatherDashboardScreen(
                 val weatherInfo = uiState.weatherInfo
                 when {
                     weatherInfo != null -> {
-                        RefreshIndicator(visible = uiState.isLoading)
-                        WeatherContent(
-                            weather = weatherInfo,
-                            iconPack = iconPack,
-                            iconTheme = iconTheme,
-                            getConditionIcon = getConditionIcon,
-                            modifier = Modifier.weight(1f)
-                        )
+                        val pullState = rememberPullToRefreshState()
+                        PullToRefreshBox(
+                            isRefreshing = uiState.isLoading,
+                            onRefresh = onRefresh,
+                            state = pullState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                            indicator = {
+                                PullToRefreshDefaults.LoadingIndicator(
+                                    state = pullState,
+                                    isRefreshing = uiState.isLoading,
+                                    modifier = Modifier.align(Alignment.TopCenter)
+                                )
+                            }
+                        ) {
+                            WeatherContent(
+                                weather = weatherInfo,
+                                iconPack = iconPack,
+                                iconTheme = iconTheme,
+                                getConditionIcon = getConditionIcon
+                            )
+                        }
                     }
                     uiState.isLoading -> {
                         Box(
@@ -155,7 +174,7 @@ fun WeatherDashboardScreen(
                                 .weight(1f),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator()
+                            LoadingIndicator()
                         }
                     }
                     else -> {
@@ -175,20 +194,6 @@ fun WeatherDashboardScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun RefreshIndicator(visible: Boolean) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .height(4.dp)
-    ) {
-        if (visible) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
     }
 }
