@@ -25,6 +25,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +43,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -88,6 +92,7 @@ private val LABEL_GAP = 4.dp
 private val LIST_ROW_HEIGHT = 52.dp
 private const val VIEW_FADE_MS = 300
 private const val PAST_ALPHA = 0.4f
+private const val PRESSED_SCALE = 0.92f
 private val PRECIP_BAR_WIDTH = 16.dp
 private const val PRECIP_BAR_ALPHA = 0.2f
 private const val FILL_ALPHA = 0.25f
@@ -202,28 +207,41 @@ private fun ForecastViewToggle(selected: Int, onSelect: (Int) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ToggleSegment(text: String, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
     val background by animateColorAsState(
         targetValue = if (selected) colors.secondaryContainer else colors.surfaceContainerHighest,
-        animationSpec = tween(VIEW_FADE_MS),
+        animationSpec = effects,
         label = "toggleBackground"
     )
     val textColor by animateColorAsState(
         targetValue = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        animationSpec = tween(VIEW_FADE_MS),
+        animationSpec = effects,
         label = "toggleText"
+    )
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) PRESSED_SCALE else 1f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "toggleScale"
     )
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
         color = textColor,
         modifier = Modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .background(background, CircleShape)
             .selectable(
                 selected = selected,
-                interactionSource = null,
+                interactionSource = interactionSource,
                 indication = null,
                 role = Role.Tab,
                 onClick = onClick
