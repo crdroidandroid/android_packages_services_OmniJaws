@@ -219,10 +219,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         Config.setIconTheme(ctx, value.toInt())
         _uiState.value = _uiState.value.copy(iconTheme = value)
         WeatherAppWidgetProvider.updateAllWidgets(ctx)
-        viewModelScope.launch {
-            val packs = withContext(Dispatchers.IO) { loadIconPacks(ctx) }
-            _uiState.value = _uiState.value.copy(iconPacks = packs)
-        }
     }
 
     fun setOwmKey(value: String) {

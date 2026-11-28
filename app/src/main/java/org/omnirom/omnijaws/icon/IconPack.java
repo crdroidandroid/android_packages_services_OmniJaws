@@ -83,23 +83,16 @@ public class IconPack {
             return null;
         }
         try {
-            Context iconContext = null;
-            Resources res;
-            if (pack.packageName.equals(context.getPackageName())) {
-                iconContext = pack.supportsTheming
-                        ? IconProvider.getIconContext(context,
-                                IconProvider.getAppIconNightMode(Config.getIconTheme(context)))
-                        : context;
-                res = iconContext.getResources();
-            } else {
-                res = context.getPackageManager().getResourcesForApplication(pack.packageName);
-            }
+            boolean local = pack.packageName.equals(context.getPackageName());
+            Resources res = local
+                    ? context.getResources()
+                    : context.getPackageManager().getResourcesForApplication(pack.packageName);
             int resId = res.getIdentifier(pack.prefix + "_" + conditionCode,
                     "drawable", pack.packageName);
             if (resId == RESOURCE_NOT_FOUND) {
                 return null;
             }
-            return iconContext != null ? iconContext.getDrawable(resId) : res.getDrawable(resId, null);
+            return local ? context.getDrawable(resId) : res.getDrawable(resId, null);
         } catch (Exception e) {
             return null;
         }
