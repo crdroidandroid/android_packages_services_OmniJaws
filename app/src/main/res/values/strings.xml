@@ -6,9 +6,6 @@
 -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
-    <!-- App -->
-    <string name="omnijaws_app_name" translatable="false">OmniJaws</string>
-
     <!-- Weather Providers -->
     <string name="omnijaws_provider_openweathermap" translatable="false">OpenWeatherMap</string>
     <string name="omnijaws_provider_metnorway" translatable="false">MET Norway</string>
