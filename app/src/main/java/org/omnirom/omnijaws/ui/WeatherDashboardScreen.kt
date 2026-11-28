@@ -18,8 +18,13 @@ package org.omnirom.omnijaws.ui
 import android.graphics.drawable.Drawable
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +59,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -66,8 +72,10 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -543,6 +551,8 @@ private fun TopBar(
     }
 }
 
+private const val HERO_ROTATION_MS = 40_000
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun WeatherSummaryRow(
@@ -629,17 +639,36 @@ private fun WeatherSummaryRow(
         }
 
         if (icon != null) {
-            Image(
-                painter = rememberDrawablePainter(icon),
-                contentDescription = weather.condition,
+            val rotation by rememberInfiniteTransition(label = "heroShape").animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = infiniteRepeatable(tween(HERO_ROTATION_MS, easing = LinearEasing)),
+                label = "heroRotation"
+            )
+            val heroShape = MaterialShapes.SoftBurst.toShape()
+            val heroColor = MaterialTheme.colorScheme.primaryContainer
+            Box(
                 modifier = Modifier
-                    .size(160.dp)
+                    .size(208.dp)
                     .graphicsLayer {
                         scaleX = enterScale.value
                         scaleY = enterScale.value
                         alpha = enterAlpha.value
-                    }
-            )
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .graphicsLayer { rotationZ = rotation }
+                        .background(heroColor, heroShape)
+                )
+                Image(
+                    painter = rememberDrawablePainter(icon),
+                    contentDescription = weather.condition,
+                    modifier = Modifier.size(160.dp)
+                )
+            }
         }
     }
 }
