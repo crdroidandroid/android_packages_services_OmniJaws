@@ -66,6 +66,7 @@ private const val MAX_HOURS = 24
 private const val ONE_HOUR_MS = 60L * 60L * 1000L
 private val BAR_AREA_HEIGHT = 48.dp
 private val BAR_WIDTH = 12.dp
+private const val TEMP_BAR_MIN = 0.15f
 
 private enum class HourlyTab { TEMPERATURE, PRECIPITATION, WIND, HUMIDITY }
 
@@ -118,6 +119,10 @@ fun HourlyForecastCard(
     }
     var selectedName by rememberSaveable { mutableStateOf(HourlyTab.TEMPERATURE.name) }
     val selected = tabs.firstOrNull { it.name == selectedName } ?: HourlyTab.TEMPERATURE
+    val tempRange = remember(items) {
+        val temps = items.map { it.temperature }.filter { it.isFinite() }
+        (temps.minOrNull() ?: 0f)..(temps.maxOrNull() ?: 0f)
+    }
     val maxWind = remember(items) {
         items.maxOfOrNull { if (it.windSpeed.isFinite()) it.windSpeed else 0f }?.coerceAtLeast(1f) ?: 1f
     }
@@ -182,7 +187,8 @@ fun HourlyForecastCard(
                         showPrecip = showPrecip,
                         tab = selected,
                         windUnits = windUnits,
-                        maxWind = maxWind
+                        maxWind = maxWind,
+                        tempRange = tempRange
                     )
                 }
             }
@@ -203,7 +209,8 @@ private fun HourlyItem(
     showPrecip: Boolean,
     tab: HourlyTab,
     windUnits: String,
-    maxWind: Float
+    maxWind: Float,
+    tempRange: ClosedFloatingPointRange<Float>
 ) {
     val timeText = remember(hourly.timestamp, hourFormat, currentHourStart) {
         when {
@@ -247,18 +254,27 @@ private fun HourlyItem(
         } else {
             Spacer(modifier = Modifier.size(28.dp))
         }
+        if (showPrecip) {
+            Spacer(modifier = Modifier.height(4.dp))
+            PrecipitationChance(
+                if (tab == HourlyTab.TEMPERATURE) hourly.precipProbability else Float.NaN
+            )
+        }
+        val colors = MaterialTheme.colorScheme
+        var caption = ""
         when (tab) {
             HourlyTab.TEMPERATURE -> {
-                if (showPrecip) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    PrecipitationChance(hourly.precipProbability)
-                }
-                Spacer(modifier = Modifier.height(8.dp))
+                val temp = hourly.temperature
+                MetricBar(
+                    if (temp.isFinite()) TEMP_BAR_MIN + (1f - TEMP_BAR_MIN) *
+                            ((temp - tempRange.start) / tempRange.span()) else Float.NaN,
+                    colors.secondary
+                )
                 ValueText(tempText)
             }
             HourlyTab.PRECIPITATION -> {
                 val chance = hourly.precipProbability
-                MetricBar(chance / 100f, MaterialTheme.colorScheme.primary)
+                MetricBar(chance / 100f, colors.primary)
                 ValueText(if (chance.isFinite()) "${chance.roundToInt()}%" else "\u2013")
             }
             HourlyTab.WIND -> {
@@ -269,22 +285,26 @@ private fun HourlyItem(
                     if (valid) beaufortColor(speed, windUnits) else Color.Transparent
                 )
                 ValueText(if (valid) "${speed.roundToInt()}" else "\u2013")
-                Text(
-                    text = windUnits,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
-                )
+                caption = windUnits
             }
             HourlyTab.HUMIDITY -> {
                 val humidity = hourly.humidity
                 val valid = humidity.isFinite() && humidity >= 0f
-                MetricBar(if (valid) humidity / 100f else Float.NaN, MaterialTheme.colorScheme.tertiary)
+                MetricBar(if (valid) humidity / 100f else Float.NaN, colors.tertiary)
                 ValueText(if (valid) "${humidity.roundToInt()}%" else "\u2013")
             }
         }
+        Text(
+            text = caption,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.onSurfaceVariant,
+            maxLines = 1
+        )
     }
 }
+
+private fun ClosedFloatingPointRange<Float>.span() =
+    (endInclusive - start).takeIf { it > 0f } ?: 1f
 
 @Composable
 private fun tabLabel(tab: HourlyTab): String = when (tab) {
