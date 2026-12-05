@@ -65,7 +65,7 @@ fun WeatherAppWidgetConfigureScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            PreferenceGroup(title = stringResource(R.string.omnijaws_category_appearance)) {
+            PreferenceGroup(title = stringResource(R.string.generic_appearance)) {
                 item {
                     ListPreference(
                         title = stringResource(R.string.omnijaws_color_theme_title),

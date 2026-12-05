@@ -157,7 +157,7 @@ public class Config {
 
     public static String getSubLocality(Context context, String city) {
         if (TextUtils.isEmpty(city)
-                || city.equals(context.getString(R.string.omnijaws_city_unkown))) {
+                || city.equals(context.getString(R.string.generic_unknown))) {
             return null;
         }
         WeatherInfo data = getWeatherData(context);

@@ -309,7 +309,7 @@ private fun ErrorState(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.omnijaws_settings_title))
+                    Text(stringResource(R.string.generic_settings))
                 }
             }
 
@@ -381,7 +381,7 @@ private fun DrawerContent(
         )
         NavigationDrawerItem(
             icon = { OmniJawsIcon(R.drawable.ic_settings, contentDescription = null) },
-            label = { Text(stringResource(R.string.omnijaws_settings_title)) },
+            label = { Text(stringResource(R.string.generic_settings)) },
             selected = false,
             onClick = onSettingsClick,
             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
@@ -548,7 +548,7 @@ private fun TopBar(
         IconButton(onClick = onSettingsClick, shapes = IconButtonDefaults.shapes()) {
             OmniJawsIcon(
                 id = R.drawable.ic_settings,
-                contentDescription = stringResource(R.string.omnijaws_settings_title)
+                contentDescription = stringResource(R.string.generic_settings)
             )
         }
     }

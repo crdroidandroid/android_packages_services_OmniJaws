@@ -223,7 +223,7 @@ fun WeatherSettingsScreen(
                 }
 
                 if (state.iconPacks.isNotEmpty()) {
-                    PreferenceGroup(title = stringResource(R.string.omnijaws_category_appearance)) {
+                    PreferenceGroup(title = stringResource(R.string.generic_appearance)) {
                         item {
                             IconPackPreference(
                                 packs = state.iconPacks,

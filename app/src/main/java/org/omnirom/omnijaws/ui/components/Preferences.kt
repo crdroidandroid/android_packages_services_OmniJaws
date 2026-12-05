@@ -146,7 +146,7 @@ fun SettingsScaffold(
                     ) {
                         OmniJawsIcon(
                             R.drawable.ic_arrow_back,
-                            contentDescription = stringResource(R.string.omnijaws_back)
+                            contentDescription = stringResource(R.string.generic_back)
                         )
                     }
                 },

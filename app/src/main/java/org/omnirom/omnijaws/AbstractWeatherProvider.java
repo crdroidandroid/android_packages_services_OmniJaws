@@ -278,7 +278,7 @@ public abstract class AbstractWeatherProvider {
             city = getCoordinatesLocality(coordinates);
         }
         if (TextUtils.isEmpty(city)) {
-            city = mContext.getResources().getString(R.string.omnijaws_city_unkown);
+            city = mContext.getResources().getString(R.string.generic_unknown);
             mSubLocality = null;
         }
         log(TAG, "getWeatherDataLocality = " + city);
