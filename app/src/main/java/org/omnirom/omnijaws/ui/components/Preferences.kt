@@ -8,7 +8,11 @@
 package org.omnirom.omnijaws.ui.components
 
 import android.content.res.Configuration
+import android.database.ContentObserver
 import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
@@ -61,8 +65,10 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,6 +79,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -82,6 +89,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import com.android.crdroid.utils.IconTinterUtils
 import org.omnirom.omnijaws.R
 
 private const val DISABLED_ALPHA = 0.38f
@@ -158,7 +167,7 @@ fun SettingsScaffold(
             )
         },
         contentWindowInsets = WindowInsets.safeDrawing,
-        content = content
+        content = { padding -> ProvideIconStyle { content(padding) } }
     )
 }
 
@@ -213,6 +222,57 @@ fun PreferenceGroup(title: String? = null, content: PreferenceGroupScope.() -> U
     }
 }
 
+private val IconStyleKeys = listOf(
+    "settings_icon_style",
+    "settings_icon_random_colors",
+    "settings_icon_corner_style"
+)
+
+private val LocalIconStyleVersion = compositionLocalOf { 0 }
+
+@Composable
+private fun ProvideIconStyle(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    var version by remember { mutableIntStateOf(0) }
+    DisposableEffect(context) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                version++
+            }
+        }
+        IconStyleKeys.forEach {
+            context.contentResolver.registerContentObserver(
+                Settings.System.getUriFor(it), false, observer
+            )
+        }
+        onDispose { context.contentResolver.unregisterContentObserver(observer) }
+    }
+    CompositionLocalProvider(LocalIconStyleVersion provides version, content = content)
+}
+
+// Follows the icon style picked for Settings
+@Composable
+private fun PreferenceIcon(@DrawableRes icon: Int, enabled: Boolean) {
+    val context = LocalContext.current
+    val version = LocalIconStyleVersion.current
+    val bitmap = remember(icon, version) {
+        context.getDrawable(icon)?.let { source ->
+            val tinted = IconTinterUtils.tintDrawable(
+                source, context.resources.getResourceEntryName(icon), context
+            ) ?: source
+            tinted.toBitmap().asImageBitmap()
+        }
+    }
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA),
+        contentAlignment = Alignment.Center
+    ) {
+        if (bitmap != null) Image(bitmap = bitmap, contentDescription = null)
+    }
+}
+
 @Composable
 fun BasePreference(
     title: String,
@@ -234,28 +294,23 @@ fun BasePreference(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer)
-                .alpha(contentAlpha),
-            contentAlignment = Alignment.Center
-        ) {
-            if (iconDrawable != null) {
+        if (iconDrawable != null) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .alpha(contentAlpha),
+                contentAlignment = Alignment.Center
+            ) {
                 Image(
                     painter = rememberDrawablePainter(iconDrawable),
                     contentDescription = null,
                     modifier = Modifier.size(24.dp)
                 )
-            } else {
-                OmniJawsIcon(
-                    id = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(24.dp)
-                )
             }
+        } else {
+            PreferenceIcon(icon, enabled)
         }
         Spacer(Modifier.width(16.dp))
         Column(
